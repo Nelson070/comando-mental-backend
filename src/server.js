@@ -133,6 +133,43 @@ app.get('/api/alunos', async (req, res) => {
   }
 });
 
+// NOVA ROTA: Editar credenciais do aluno (Usuário e Senha)
+app.put('/api/alunos/:id', async (req, res) => {
+  const { id } = req.params;
+  const { usuario, senha } = req.body;
+
+  if (!usuario || !senha) {
+    return res.status(400).json({ error: 'Usuário e senha são obrigatórios.' });
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('usuarios') // Atualizando na tabela correta
+      .update({ 
+        usuario: usuario.trim().toLowerCase(), 
+        senha 
+      })
+      .eq('id', id)
+      .select('id, nome, usuario, status, role');
+
+    if (error) {
+      if (error.code === '23505') {
+        return res.status(400).json({ error: 'Este nome de usuário já está sendo usado por outro aluno.' });
+      }
+      return res.status(400).json({ error: error.message });
+    }
+
+    if (!data || data.length === 0) {
+      return res.status(404).json({ error: 'Aluno não encontrado.' });
+    }
+
+    return res.status(200).json(data[0]);
+  } catch (err) {
+    console.error('❌ Erro interno ao atualizar credenciais:', err);
+    return res.status(500).json({ error: 'Erro interno ao atualizar credenciais do aluno.' });
+  }
+});
+
 // ==========================================
 // 📅 2. ROTAS DE METAS E CRONOGRAMAS
 // ==========================================
@@ -344,7 +381,6 @@ app.put('/api/redacoes/:id/correcao', async (req, res) => {
 // 📊 5. ROTAS DE SIMULADOS SEMANAIS & RANKING
 // ==========================================
 
-// Criar novo simulado semanal (Tutor)
 app.post('/api/simulados-semanais', async (req, res) => {
   const { titulo, link_prova } = req.body;
 
@@ -364,7 +400,6 @@ app.post('/api/simulados-semanais', async (req, res) => {
   }
 });
 
-// Listar todos os simulados semanais
 app.get('/api/simulados-semanais', async (req, res) => {
   try {
     const { data, error } = await supabase
@@ -379,7 +414,6 @@ app.get('/api/simulados-semanais', async (req, res) => {
   }
 });
 
-// Submeter resultado/nota do aluno no simulado
 app.post('/api/simulados-semanais/submeter', async (req, res) => {
   const { simulado_id, aluno_id, aluno_nome, nota, questoes_acertadas, total_questoes } = req.body;
 
@@ -408,7 +442,6 @@ app.post('/api/simulados-semanais/submeter', async (req, res) => {
   }
 });
 
-// Buscar Ranking do simulado (Ordenado da maior para a menor nota)
 app.get('/api/simulados-semanais/:simuladoId/ranking', async (req, res) => {
   const { simuladoId } = req.params;
 
