@@ -133,7 +133,6 @@ app.get('/api/alunos', async (req, res) => {
   }
 });
 
-// NOVA ROTA: Editar credenciais do aluno (Usuário e Senha)
 app.put('/api/alunos/:id', async (req, res) => {
   const { id } = req.params;
   const { usuario, senha } = req.body;
@@ -167,6 +166,24 @@ app.put('/api/alunos/:id', async (req, res) => {
   } catch (err) {
     console.error('❌ Erro interno ao atualizar credenciais:', err);
     return res.status(500).json({ error: 'Erro interno ao atualizar credenciais do aluno.' });
+  }
+});
+
+// 🚀 NOVA ROTA: Excluir aluno (Usuário)
+app.delete('/api/alunos/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const { error } = await supabase
+      .from('usuarios')
+      .delete()
+      .eq('id', id);
+
+    if (error) return res.status(400).json({ error: error.message });
+    return res.status(200).json({ success: true, message: 'Aluno removido com sucesso.' });
+  } catch (err) {
+    console.error('❌ Erro interno ao excluir aluno:', err);
+    return res.status(500).json({ error: 'Erro interno ao excluir aluno.' });
   }
 });
 
@@ -380,7 +397,6 @@ app.put('/api/redacoes/:id/correcao', async (req, res) => {
 // ==========================================
 // 📊 5. ROTAS DE SIMULADOS SEMANAIS & RANKING
 // ==========================================
-
 app.post('/api/simulados-semanais', async (req, res) => {
   const { titulo, link_prova } = req.body;
 
@@ -411,6 +427,24 @@ app.get('/api/simulados-semanais', async (req, res) => {
     return res.status(200).json(data);
   } catch (err) {
     return res.status(500).json({ error: 'Erro interno ao buscar simulados.' });
+  }
+});
+
+// 🚀 NOVA ROTA: Excluir Simulado Semanal
+app.delete('/api/simulados-semanais/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const { error } = await supabase
+      .from('simulados_semanais')
+      .delete()
+      .eq('id', id);
+
+    if (error) return res.status(400).json({ error: error.message });
+    return res.status(200).json({ success: true, message: 'Simulado removido com sucesso.' });
+  } catch (err) {
+    console.error('❌ Erro interno ao excluir simulado:', err);
+    return res.status(500).json({ error: 'Erro interno ao excluir simulado.' });
   }
 });
 
